@@ -1,0 +1,51 @@
+C4Deployment
+    title RAG Service Deployment View - Production Environment
+
+    Deployment_Node(internal_network, "Internal Network", "Private Network"){
+        Deployment_Node(backend_server, "Backend Server", "Linux VM / Container"){
+            Deployment_Node(backend_runtime, "Uvicorn", "ASGI Server"){
+                Container(backend_api, "Library Backend API", "FastAPI", "Port 8000<br/>Authentication, CRUD, Session Management")
+            }
+        }
+        
+        Deployment_Node(rag_server, "RAG Server", "Linux VM / Container"){
+            Deployment_Node(rag_runtime, "Uvicorn", "ASGI Server"){
+                Container(rag_service, "RAG Service", "FastAPI + LangChain", "Port 8001 (configurable)<br/>RBAC-aware retrieval & reasoning")
+            }
+            Deployment_Node(vector_storage, "Local Storage", "File System"){
+                ContainerDb(faiss_index, "FAISS Vector Store", "FAISS Index Files", "app/rag/vector_store/chroma_db/")
+            }
+        }
+        
+        Deployment_Node(db_server, "Database Server", "MySQL Server"){
+            ContainerDb(mysql_db, "Library Database", "MySQL 8.0", "Books, Borrows, Fines, Policies, Audit Logs")
+        }
+    }
+    
+    Deployment_Node(external_cloud, "External Services", "Internet"){
+        System_Ext(mistral_cloud, "Mistral AI API", "Cloud API<br/>Embeddings & LLM Generation")
+    }
+    
+    Deployment_Node(public_internet, "Public Internet", "External Network"){
+        Person(end_user, "End User", "Student, Teacher, Staff")
+    }
+    
+    Rel(end_user, backend_api, "HTTPS Requests", "Port 443")
+    Rel(backend_api, rag_service, "Internal HTTP", "Port 8001<br/>POST /internal/rag/ask")
+    Rel(rag_service, faiss_index, "Read embeddings", "File I/O")
+    Rel(rag_service, mysql_db, "Fetch data during ingestion", "MySQL Protocol")
+    Rel(rag_service, mistral_cloud, "API Calls", "HTTPS<br/>Embeddings + Generation")
+    Rel(backend_api, mysql_db, "CRUD Operations", "MySQL Protocol")
+    
+    UpdateElementStyle(backend_api, $bgColor="#e3f2fd", $borderColor="#1976d2", $fontColor="#000000")
+    UpdateElementStyle(rag_service, $bgColor="#fff3e0", $borderColor="#e65100", $fontColor="#000000")
+    UpdateElementStyle(faiss_index, $bgColor="#fce4ec", $borderColor="#c2185b", $fontColor="#000000")
+    UpdateElementStyle(mysql_db, $bgColor="#e8f5e9", $borderColor="#388e3c", $fontColor="#000000")
+    UpdateElementStyle(mistral_cloud, $bgColor="#f3e5f5", $borderColor="#7b1fa2", $fontColor="#000000")
+    
+    UpdateRelStyle(end_user, backend_api, $lineColor="#ff0000", $offsetY="-40")
+    UpdateRelStyle(backend_api, rag_service, $lineColor="#00ff00", $textColor="#e65100")
+    UpdateRelStyle(rag_service, faiss_index, $lineColor="#0000ff", $offsetY="-20")
+    UpdateRelStyle(rag_service, mysql_db, $lineColor="#ffff00")
+    UpdateRelStyle(rag_service, mistral_cloud, $lineColor="#ff00ff")
+    UpdateRelStyle(backend_api, mysql_db, $lineColor="#00ffff")

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "random_001",
+    "query": "why am i fined",
+    "role": "student",
+    "user_id": 49,
+    "intent": "explain_fine",
+    "expected_keywords": ["fine"]
+  },
+  {
+    "id": "random_002",
+    "query": "explain my fine situation",
+    "role": "student",
+    "user_id": 49,
+    "intent": "explain_fine",
+    "expected_keywords": ["fine"]
+  },
+  {
+    "id": "random_003",
+    "query": "Can I extend the return date?",
+    "role": "student",
+    "user_id": 50,
+    "intent": "explain_renewal",
+    "expected_keywords": ["renew", "extend"]
+  },
+  {
+    "id": "random_004",
+    "query": "Show overdue items",
+    "role": "library_worker",
+    "user_id": 1,
+    "intent": "summarize_overdue",
+    "expected_keywords": ["overdue"]
+  },
+  {
+    "id": "random_005",
+    "query": "Fine collections report",
+    "role": "library_head",
+    "user_id": 1,
+    "intent": "analyze_fine_revenue",
+    "expected_keywords": ["fine"]
+  }
+]

@@ -1,0 +1,80 @@
+flowchart TD
+    Start(["Backend API Request<br/>POST /internal/rag/ask"]) --> Validate{Validate Request}
+    
+    Validate -->|Invalid Role/Intent| Reject1["❌ 422 Unprocessable Entity<br/>Invalid role or intent"]
+    Validate -->|Invalid Schema| Reject2["❌ 422 Unprocessable Entity<br/>Schema validation failed"]
+    Validate -->|Body > 10KB| Reject3["❌ 413 Request Too Large<br/>Payload exceeds limit"]
+    Validate -->|Valid| RBAC{RBAC Check}
+    
+    RBAC -->|Role-Intent Mismatch| Reject4["❌ 403 Forbidden<br/>Role not allowed for intent"]
+    RBAC -->|Authorized| Retrieve["🔍 RBAC-Aware Retrieval<br/>filter by role + user_id"]
+    
+    Retrieve --> VectorSearch["📊 Vector Store Search<br/>FAISS similarity search"]
+    VectorSearch --> FilterDocs["🔒 Apply Metadata Filters<br/>owner_id, table, visibility"]
+    
+    FilterDocs --> CheckDocs{Documents<br/>Found?}
+    CheckDocs -->|No Docs| EmptyContext["⚠️ Empty Context<br/>No accessible data"]
+    CheckDocs -->|Found| SelectChain["🎯 Route to Chain<br/>Based on intent"]
+    
+    EmptyContext --> LLMEmpty["🤖 LLM Response<br/>No data available"]
+    
+    SelectChain -->|question_answer| ChainQA["💬 Q&A Chain"]
+    SelectChain -->|explain_fine| ChainExplain["📝 Explanation Chain"]
+    SelectChain -->|generate_insights| ChainInsight["💡 Insight Chain"]
+    SelectChain -->|governance queries| ChainGov["🏛️ Governance Chain"]
+    SelectChain -->|operations queries| ChainOps["⚙️ Operations Chain"]
+    SelectChain -->|user assistance| ChainUser["🙋 User Assistance Chain"]
+    
+    ChainQA --> BuildPrompt["📋 Build Prompt<br/>query + filtered context"]
+    ChainExplain --> BuildPrompt
+    ChainInsight --> BuildPrompt
+    ChainGov --> BuildPrompt
+    ChainOps --> BuildPrompt
+    ChainUser --> BuildPrompt
+    
+    BuildPrompt --> CallLLM["🤖 Call Mistral AI<br/>mistral-large-latest"]
+    
+    CallLLM -->|Success| Response["✅ 200 OK<br/>{answer, sources, confidence}"]
+    CallLLM -->|Timeout > 30s| Timeout["❌ 504 Gateway Timeout<br/>Request exceeded 30s"]
+    CallLLM -->|API Error| Error["❌ 500 Internal Error<br/>LLM API failure"]
+    
+    LLMEmpty --> Response
+    
+    Response --> Backend["Backend Receives Response"]
+    Reject1 --> Backend
+    Reject2 --> Backend
+    Reject3 --> Backend
+    Reject4 --> Backend
+    Timeout --> Backend
+    Error --> Backend
+    
+    style Start fill:#e1f5ff,stroke:#01579b,stroke-width:2px
+    style Backend fill:#e1f5ff,stroke:#01579b,stroke-width:2px
+    style Response fill:#c8e6c9,stroke:#2e7d32,stroke-width:2px
+    style Reject1 fill:#ffcdd2,stroke:#c62828,stroke-width:2px,color:#000000
+    style Reject2 fill:#ffcdd2,stroke:#c62828,stroke-width:2px,color:#000000
+    style Reject3 fill:#ffcdd2,stroke:#c62828,stroke-width:2px,color:#000000
+    style Reject4 fill:#ffcdd2,stroke:#c62828,stroke-width:2px,color:#000000
+    style Timeout fill:#ffcdd2,stroke:#c62828,stroke-width:2px,color:#000000
+    style Error fill:#ffcdd2,stroke:#c62828,stroke-width:2px,color:#000000
+    style EmptyContext fill:#fff9c4,stroke:#f57f17,stroke-width:2px,color:#000000
+    style Validate fill:#fff3e0,stroke:#e65100,stroke-width:2px,color:#000000
+    style RBAC fill:#fff3e0,stroke:#e65100,stroke-width:2px,color:#000000
+    style CheckDocs fill:#fff3e0,stroke:#e65100,stroke-width:2px,color:#000000
+    
+    style Start fill:#e8f5e9,stroke:#388e3c,stroke-width:2px,color:#000000
+    style Retrieve fill:#e3f2fd,stroke:#1976d2,stroke-width:2px,color:#000000
+    style VectorSearch fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px,color:#000000
+    style FilterDocs fill:#fce4ec,stroke:#c2185b,stroke-width:2px,color:#000000
+    style SelectChain fill:#e0f2f1,stroke:#00796b,stroke-width:2px,color:#000000
+    style ChainQA fill:#fff3e0,stroke:#f57c00,stroke-width:2px,color:#000000
+    style ChainExplain fill:#fff3e0,stroke:#f57c00,stroke-width:2px,color:#000000
+    style ChainInsight fill:#fff3e0,stroke:#f57c00,stroke-width:2px,color:#000000
+    style ChainGov fill:#fff3e0,stroke:#f57c00,stroke-width:2px,color:#000000
+    style ChainOps fill:#fff3e0,stroke:#f57c00,stroke-width:2px,color:#000000
+    style ChainUser fill:#fff3e0,stroke:#f57c00,stroke-width:2px,color:#000000
+    style BuildPrompt fill:#e8f5e9,stroke:#388e3c,stroke-width:2px,color:#000000
+    style CallLLM fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px,color:#000000
+    style Response fill:#e8f5e9,stroke:#388e3c,stroke-width:2px,color:#000000
+    style LLMEmpty fill:#fff9c4,stroke:#f57f17,stroke-width:2px,color:#000000
+    style Backend fill:#e3f2fd,stroke:#1976d2,stroke-width:2px,color:#000000

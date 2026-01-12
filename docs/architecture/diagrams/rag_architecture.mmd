@@ -1,0 +1,56 @@
+C4Container
+    title RAG Service Architecture - Container View
+
+    Person(backend_dev, "Backend Developer", "Makes requests to RAG service")
+    System_Ext(backend, "Library Backend API", "FastAPI on port 8000", "CRUD operations, auth, session mgmt")
+    
+    Container_Boundary(rag, "RAG Service - Port 8001") {
+        Container(api_layer, "API Layer", "FastAPI", "HTTP endpoints, request validation, response formatting")
+        Container(rbac_layer, "RBAC Layer", "Python", "Role-intent validation, access control enforcement")
+        Container(retrieval, "Retrieval Engine", "LangChain + FAISS", "RBAC-aware document search with metadata filtering")
+        Container(chains, "Reasoning Chains", "LangChain", "Q&A, Explanation, Insight, Governance, Operations, User Assistance")
+        Container(prompts, "Prompt Library", "Python", "Chain-specific prompt templates")
+        ContainerDb(vector_store, "Vector Store", "FAISS Index", "Embedded document chunks with metadata")
+        Container(embedder, "Embedder", "Mistral AI", "mistral-embed model for vectorization")
+        Container(config, "Configuration", "Environment Variables", "DB, API keys, ports, hosts")
+    }
+    
+    SystemDb_Ext(mysql, "MySQL Database", "Library operational data: books, borrows, fines, policies, audit")
+    System_Ext(mistral_api, "Mistral AI API", "mistral-large-latest for generation, mistral-embed for embeddings")
+    
+    Rel(backend, api_layer, "POST /internal/rag/ask", "JSON/HTTP")
+    Rel(api_layer, rbac_layer, "Validate role + intent")
+    Rel(rbac_layer, retrieval, "Filtered query")
+    Rel(retrieval, vector_store, "Similarity search with RBAC filter")
+    Rel(retrieval, chains, "Retrieved context")
+    Rel(chains, prompts, "Load prompt template")
+    Rel(chains, mistral_api, "Generate response", "HTTPS")
+    Rel(chains, api_layer, "Return answer + sources")
+    Rel(embedder, vector_store, "Store embeddings")
+    Rel(embedder, mistral_api, "Embed chunks", "HTTPS")
+    Rel(embedder, mysql, "Fetch data during ingestion", "JDBC")
+    Rel(config, api_layer, "RAG_HOST, RAG_PORT")
+    Rel(config, embedder, "MISTRAL_API_KEY, DB credentials")
+    
+    UpdateElementStyle(api_layer, $bgColor="#e3f2fd", $borderColor="#1976d2", $fontColor="#000000")
+    UpdateElementStyle(rbac_layer, $bgColor="#fff3e0", $borderColor="#e65100", $fontColor="#000000")
+    UpdateElementStyle(retrieval, $bgColor="#f3e5f5", $borderColor="#7b1fa2", $fontColor="#000000")
+    UpdateElementStyle(chains, $bgColor="#e8f5e9", $borderColor="#388e3c", $fontColor="#000000")
+    UpdateElementStyle(vector_store, $bgColor="#fce4ec", $borderColor="#c2185b", $fontColor="#000000")
+    UpdateElementStyle(embedder, $bgColor="#e0f2f1", $borderColor="#00796b", $fontColor="#000000")
+    
+    UpdateLayoutConfig($c4ShapeInRow="2", $c4BoundaryInRow="1")
+    
+    UpdateRelStyle(backend, api_layer, $lineColor="#ff0000", $offsetY="20")
+    UpdateRelStyle(api_layer, rbac_layer, $lineColor="#00ff00", $offsetY="20")
+    UpdateRelStyle(rbac_layer, retrieval, $lineColor="#0000ff", $offsetY="20")
+    UpdateRelStyle(retrieval, vector_store, $lineColor="#ffff00", $offsetY="-30")
+    UpdateRelStyle(retrieval, chains, $lineColor="#ff00ff", $offsetY="30")
+    UpdateRelStyle(chains, prompts, $lineColor="#00ffff", $offsetY="20")
+    UpdateRelStyle(chains, mistral_api, $lineColor="#800000", $offsetX="-150")
+    UpdateRelStyle(chains, api_layer, $lineColor="#008000", $offsetY="-30")
+    UpdateRelStyle(embedder, vector_store, $lineColor="#000080", $offsetY="-30")
+    UpdateRelStyle(embedder, mistral_api, $lineColor="#808000", $offsetX="150")
+    UpdateRelStyle(embedder, mysql, $lineColor="#800080", $offsetX="150")
+    UpdateRelStyle(config, api_layer, $lineColor="#008080", $offsetY="20")
+    UpdateRelStyle(config, embedder, $lineColor="#808080", $offsetY="-20")

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "fixed_001",
+    "query": "Why do I have a fine?",
+    "role": "student",
+    "user_id": 49,
+    "intent": "explain_fine",
+    "expected_keywords": ["fine", "overdue", "book"],
+    "critical": true
+  },
+  {
+    "id": "fixed_002",
+    "query": "Can I renew my book?",
+    "role": "student",
+    "user_id": 49,
+    "intent": "explain_renewal",
+    "expected_keywords": ["renew", "renewal", "book"],
+    "critical": true
+  },
+  {
+    "id": "fixed_003",
+    "query": "What books are overdue?",
+    "role": "library_worker",
+    "user_id": 1,
+    "intent": "summarize_overdue",
+    "expected_keywords": ["overdue", "book"],
+    "critical": true
+  },
+  {
+    "id": "fixed_004",
+    "query": "Analyze fine revenue",
+    "role": "library_head",
+    "user_id": 1,
+    "intent": "analyze_fine_revenue",
+    "expected_keywords": ["fine", "revenue"],
+    "critical": true
+  },
+  {
+    "id": "fixed_005",
+    "query": "Show me RBAC audit logs",
+    "role": "admin",
+    "user_id": 1,
+    "intent": "summarize_audit",
+    "expected_keywords": ["audit", "RBAC", "log"],
+    "critical": true
+  },
+  {
+    "id": "fixed_006",
+    "query": "What is the borrowing policy?",
+    "role": "student",
+    "user_id": 50,
+    "intent": "question_answer",
+    "expected_keywords": ["borrow", "policy"],
+    "critical": false
+  },
+  {
+    "id": "fixed_007",
+    "query": "Summarize my borrowing history",
+    "role": "student",
+    "user_id": 49,
+    "intent": "summarize_history",
+    "expected_keywords": ["history", "borrow"],
+    "critical": false
+  },
+  {
+    "id": "fixed_008",
+    "query": "Which users have high risk?",
+    "role": "library_worker",
+    "user_id": 1,
+    "intent": "assess_user_risk",
+    "expected_keywords": ["risk", "user"],
+    "critical": false
+  }
+]

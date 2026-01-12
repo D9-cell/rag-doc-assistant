@@ -1,0 +1,22 @@
+[project]
+name = "rag-doc-assistant"
+version = "0.1.0"
+description = "Retrieval-Augmented Generation (RAG) application for document assistance"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "streamlit",
+    "langchain",
+    "python-dotenv",
+    "langchain-community>=0.4.1",
+    "pypdf>=6.5.0",
+    "faiss-cpu",
+    "requests",
+    "langchain-mistralai",
+    "sqlalchemy>=2.0.45",
+    "pymysql>=1.1.2",
+    "sentence-transformers>=5.2.0",
+    "cryptography>=46.0.3",
+    "fastapi>=0.128.0",
+    "uvicorn>=0.40.0",
+]
